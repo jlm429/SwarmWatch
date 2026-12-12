@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwarmWatch · Local overview</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><nav aria-label="Project">
+    <strong class="brand">
+      <img src="/icon.svg" alt="">
+      SwarmWatch
+    </strong>
+    <span class="mode">Local · Read only</span>
+    <label for="project">Project</label>
+    <select id="project"><option value="alpha">Alpha · Demo</option><option value="beta">Beta · Demo</option></select>
+  </nav></header>
+  <main>
+    <div class="heading"><h1>Project overview</h1><span id="health" role="status">Connecting</span></div>
+    <section id="workflow" aria-label="Project activity">Loading project records…</section>
+    <div class="heading agent-heading"><h2>Agent activity</h2>
+      <span id="agent-status" role="status"></span>
+      <button id="monitor" hidden>Enable live monitoring</button>
+    </div>
+    <p id="monitor-error" role="alert" class="warning"></p>
+    <section id="agents" aria-label="Agent activity"></section>
+    <div class="heading"><h2>Host resources</h2><span id="sample"></span></div>
+    <section id="metrics" aria-label="This computer">Waiting for host sample…</section>
+    <div class="heading"><h2>Disk inventory</h2><button id="scan" hidden>Measure disk usage</button></div>
+    <section id="inventory" aria-label="Disk inventory" aria-live="polite"></section>
+    <footer>Read only · Host metrics cover this computer. Project records and agent activity have separate sources.</footer>
+  </main>
+</body>
+</html>
