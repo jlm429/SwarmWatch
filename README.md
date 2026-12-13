@@ -1,8 +1,12 @@
 # SwarmWatch
 
-SwarmWatch is a local dashboard for developers running AI agents across projects. See what needs your approval, which agents are working, and how much memory, CPU and disk space your machine is using.
+**A lightweight observability dashboard for Codex and Metaswarm.**
+
+SwarmWatch runs independently as a local, read-only monitoring service. Switch between projects to see which agents are active, track progress through review cycles, and check CPU, memory and disk usage.
 
 ![SwarmWatch showing the synthetic Alpha project, a pending owner decision, two review rounds and an expandable agent tree](docs/dashboard.png)
+
+You can monitor system resources and [supported Codex sessions](docs/codex-observer.md) without Metaswarm or BEADS. To see project progress, review rounds and pending approvals from Metaswarm and BEADS, supply a [sanitized workflow snapshot](docs/workflow-format.md).
 
 ## What you can see
 
@@ -27,6 +31,6 @@ Open [SwarmWatch](http://127.0.0.1:4317/). Alpha and Beta use synthetic project 
 
 ## What’s next
 
-Workflow intake, verified agent-to-task links and container metrics are planned. Native specialist identity is the next research priority. Codex and Metaswarm integration options are [under review](docs/integrations.md).
+Automated workflow intake, verified agent-to-task links and container metrics are planned. Native specialist identity is the next research priority. Codex and Metaswarm integration options are [under review](docs/integrations.md).
 
 [Roadmap](docs/roadmap.md) · [Architecture and limitations](docs/operations.md) · [Verification](docs/verification.md)
