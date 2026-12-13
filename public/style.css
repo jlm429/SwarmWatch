@@ -154,3 +154,26 @@ details[open]>summary .identity::before {transform:rotate(45deg)}
 #monitor {background:var(--mint);color:var(--bg);font-size:14px;font-weight:600;padding:9px 14px}
 #monitor[data-enabled="true"] {color:var(--gold);background:#261f19;border-color:#936a38}
 #monitor-error:not(:empty) {margin-bottom:12px}
+
+#directory {margin-top:20px}
+#directory summary {cursor:pointer;color:var(--mint);margin-top:12px}
+#directory p,#notice:not(:empty) {margin-top:10px}
+#directory,.profile,h1 {overflow-wrap:anywhere}
+.profile {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.profile button {max-width:100%;overflow-wrap:anywhere}
+.profile button[aria-current] {background:#143931;border-color:var(--mint)}
+.profile span {font-size:14px}
+#identity small {margin-left:12px;letter-spacing:0;font-weight:500}
+#manage[aria-expanded=true] {background:#143931}
+@media(max-width:950px) {
+  nav {flex-wrap:wrap;padding:12px 0;gap:8px}
+  nav .mode {display:none}
+  #manage {font-size:13px;padding:7px 9px}
+  nav select {max-width:40%}
+}
+@media(max-width:600px) {
+  nav .brand {width:100%}
+  nav select {flex:1;max-width:52%;margin:0}
+  nav label {position:absolute;clip-path:inset(50%)}
+  #manage {margin-left:auto}
+}

@@ -68,7 +68,11 @@ function sources(dir, id, enabled) {
 
 export async function registry(dir) {
   await directory(dir)
-  const profiles = await input(dir,'swarmwatch.json')
+  return profilesRegistry(dir,await input(dir,'swarmwatch.json'))
+}
+
+export async function profilesRegistry(dir,profiles) {
+  await directory(dir)
   check(Array.isArray(profiles) && profiles.length > 0 && profiles.length <= 16)
   const entries = new Map()
   const scopes = []
@@ -102,14 +106,24 @@ export async function registry(dir) {
         busy = false
       }
     },5000,null)
-    entries.set(id,{read:sources(dir,id,enabled),scan,canScan:roots.length>0,until:0})
+    entries.set(id,{enabled,read:sources(dir,id,enabled),scan,canScan:roots.length>0,until:0})
   }
   return {
     ids:[...entries.keys()], scopes,
+    heartbeat(id) {
+      const item = entries.get(id)
+      if (!item?.enabled) return
+      const feed = item.last
+      if (!feed) return {state:'unchecked'}
+      if (feed.state === 'live' && Date.now()-Date.parse(feed.observedAt)>15000) return {state:'stale'}
+      return feed
+    },
     async read(id) {
       const item = entries.get(id)
       if (!item) return null
-      return {...await item.read(),canScan:item.canScan}
+      const result = await item.read()
+      if (item.enabled) item.last = result.agents
+      return {...result,canScan:item.canScan}
     },
     async scan(id) {
       const item = entries.get(id)

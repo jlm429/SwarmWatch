@@ -17,9 +17,21 @@
     <span class="mode">Local · Read only</span>
     <label for="project">Project</label>
     <select id="project"><option value="alpha">Alpha · Demo</option><option value="beta">Beta · Demo</option></select>
+    <button id="manage" aria-controls="directory" aria-expanded="false">Manage projects</button>
   </nav></header>
   <main>
-    <div class="heading"><h1>Project overview</h1><span id="health" role="status">Connecting</span></div>
+    <section class="panel" id="directory" hidden aria-label="Project management">
+      <h2>Registered projects</h2>
+      <p id="directory-state" role="status">Loading registrations…</p>
+      <button id="retry" hidden>Retry</button>
+      <div id="profiles"></div>
+      <p class="source">Select a project to view its telemetry and available controls. Switching keeps enabled readers running (up to three). Heartbeats show the last view check.</p>
+      <details><summary>Register or remove a project</summary>
+        <p>Stop the CLI service first. From the checkout use <code>swarmwatch register ALIAS</code> or <code>swarmwatch remove ALIAS</code>, then <code>swarmwatch start</code>. For a manual service, edit its external registry and restart. Monitoring restarts off.</p>
+      </details>
+    </section>
+    <p id="notice" role="alert" class="warning"></p>
+    <div class="heading"><h1 id="identity">SwarmWatch</h1><span id="health" role="status">Connecting</span></div>
     <section id="workflow" aria-label="Project activity">Loading project records…</section>
     <div class="heading agent-heading"><h2>Agent activity</h2>
       <span id="agent-status" role="status"></span>

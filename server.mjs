@@ -1,3 +1,4 @@
+import { statuses } from './src/status.mjs'
 import { createServer as httpServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { createHostSampler } from './src/host.mjs'
@@ -58,7 +59,9 @@ export function createServer({ registry, observer, sample = createHostSampler(),
           (site && site !== 'same-origin') || req.headers['transfer-encoding'] ||
           Number(req.headers['content-length'] ?? 0) !== 0) return res.writeHead(403).end()
       try {
-        if (!observer?.set?.(control[1],control[2] === 'enable')) return res.writeHead(404).end()
+        const result = observer?.set?.(control[1],control[2] === 'enable')
+        if (result === 'capacity') return res.writeHead(429).end()
+        if (!result) return res.writeHead(404).end()
         return res.writeHead(200).end()
       } catch {
         return res.writeHead(503).end()
@@ -71,6 +74,7 @@ export function createServer({ registry, observer, sample = createHostSampler(),
     const json = value => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(value))
     const demos = ['alpha','beta']
     if (req.url === '/api/projects') return json([...demos, ...registry?.ids ?? []])
+    if (req.url === '/api/projects/status') return json(statuses(registry,observer))
     const match = /^\/api\/([a-z0-9-]+)(\/inventory)?$/.exec(req.url)
     if (!match) return res.writeHead(404).end()
     const [,id,scan] = match

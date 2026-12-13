@@ -192,7 +192,7 @@ function threadNode(row, expanded) {
   const item = el('li')
   const branch = row.children.length > 0
   const line = el(branch ? 'summary' : 'div',null,'thread-row')
-  const identity = group('identity',el('strong',row.role ?? (row.parentId ? 'Subagent' : 'Root session')),
+  const identity = group('identity',el('strong',(row.parentId ? 'Subagent' : 'Root session') + (row.role ? ' · Native role: ' + row.role : '')),
     el('span',row.parentId ? row.parentId + ' → ' + row.id : row.id,'code'))
   const waiting = {input:'Awaiting input',approval:'Awaiting approval'}[row.status]
   identity.append(el('span',waiting ?? row.status,'pill ' + (waiting ? 'pending' : row.status)))
@@ -313,6 +313,23 @@ export function monitorControl(current, connection) {
   return {action:confirmed && current === 'off' ? 'enable' : 'disable', confirmed}
 }
 
+export function panelMessage(rows) {
+  if (rows === null) return 'Loading registrations…'
+  if (!rows) return 'Registration status unavailable. Check the service and retry.'
+  return rows.length ? '' : 'No registered projects. See registration instructions below.'
+}
+
+export function statusLabel(row) {
+  if (row.state === 'unconfigured') return 'Monitoring not configured'
+  if (row.state === 'socket unavailable') return 'Codex · No socket configured'
+  if (row.state === 'off') return 'Codex · Monitoring off'
+  const label = row.mode === 'Codex' ? 'Codex · Enabled' : 'Heartbeat'
+  if (row.state !== 'live') return label + ' · ' + row.state
+  if (row.mode === 'Heartbeat') return label + ' · Live · ' + row.active + ' active'
+  return label + ' · Live · ' + row.active + ' active · ' + row.waiting + ' waiting · ' +
+    row.idle + ' idle · ' + row.unknown + ' unknown (partial)'
+}
+
 function start() {
   const select = document.querySelector('#project')
   const health = document.querySelector('#health')
@@ -333,8 +350,15 @@ function start() {
       const response = await fetch('/api/' + id + '/observer/' + action,{
         method:'POST', headers:{'X-SwarmWatch':'observer'}, signal:AbortSignal.timeout(4000)
       })
+      if (response.status === 429) {
+        if (current === generation) notice.textContent = 'Three readers are enabled. Disable one before enabling another.'
+        return
+      }
       if (!response.ok) throw Error()
-      if (current === generation) await refresh()
+      if (current === generation) {
+        notice.textContent = ''
+        await refresh()
+      }
     } catch {
       if (current === generation) {
         monitorError.textContent = 'Change unconfirmed. Waiting for the current switch state.'
@@ -345,23 +369,81 @@ function start() {
     }
   }
   let generation = 0, selected, lastRecords, expiry, lastScan
-  async function discover() {
-    try {
-      const response = await fetch('/api/projects',{signal:AbortSignal.timeout(3000)})
-      if (!response.ok) throw Error()
-      const ids = await response.json()
-      select.title = ''
-      for (const id of ids.slice(2)) select.add(new Option(id,id))
-      const requested = location.hash.slice(1)
-      if (ids.includes(requested)) {
-        select.value = requested
-        refresh()
+  const identity = document.querySelector('#identity')
+  const notice = document.querySelector('#notice')
+  const directory = document.querySelector('#directory')
+  const manage = document.querySelector('#manage')
+  const retry = document.querySelector('#retry')
+  const profiles = document.querySelector('#profiles')
+  const message = document.querySelector('#directory-state')
+  let pending = false, discovered = false, latest
+  function display(rows) {
+    latest = rows
+    message.textContent = panelMessage(rows)
+    retry.hidden = rows !== false
+    const existing = new Map([...profiles.children].map(node=>[node.dataset.id,node]))
+    for (const row of rows || []) {
+      let node = existing.get(row.id)
+      if (!node) {
+        const button = el('button',row.id)
+        button.onclick = () => {
+          select.value = row.id
+          select.dispatchEvent(new Event('change'))
+        }
+        node = group('profile',button,el('span'))
+        node.dataset.id = row.id
+        profiles.append(node)
       }
+      existing.delete(row.id)
+      const current = row.id === select.value
+      node.firstChild.toggleAttribute('aria-current',current)
+      if (current) node.firstChild.setAttribute('aria-current','true')
+      node.lastChild.textContent = (current ? 'Selected · ' : '') + statusLabel(row)
+    }
+    for (const node of existing.values()) node.remove()
+  }
+  function navigate() {
+    const requested = location.hash.slice(1) || 'alpha'
+    const found = [...select.options].some(option=>option.value===requested)
+    notice.textContent = found ? '' : 'Requested project is not registered. Showing the Alpha demo.'
+    select.value = found ? requested : 'alpha'
+    refresh()
+  }
+  async function discover() {
+    if (pending) return
+    pending = true
+    try {
+      const response = await fetch('/api/projects/status',{signal:AbortSignal.timeout(3000)})
+      if (!response.ok) throw Error()
+      const rows = await response.json()
+      const before = [...select.options].slice(2).map(option=>option.value).join(',')
+      if (!discovered || before !== rows.map(row=>row.id).join(',')) {
+        discovered = true
+        select.options.length = 2
+        for (const {id} of rows) select.add(new Option(id,id))
+        navigate()
+      }
+      display(rows)
     } catch {
-      select.title = 'Project list unavailable'
-      setTimeout(discover,3000)
+      display(false)
+      if (!discovered) {
+        notice.textContent = 'Registration unavailable. Retrying…'
+        setTimeout(discover,3000)
+      }
+    } finally {
+      pending = false
     }
   }
+  manage.onclick = () => {
+    directory.hidden = !directory.hidden
+    manage.setAttribute('aria-expanded',String(!directory.hidden))
+    if (!directory.hidden) {
+      display(null)
+      discover()
+    }
+  }
+  retry.onclick = () => { display(null); discover() }
+  window.addEventListener('hashchange',navigate)
   discover()
   scan.onclick = async () => {
     const current = generation
@@ -384,12 +466,15 @@ function start() {
   }
   const load = controller(async id => {
     const response = await fetch('/api/' + id, { signal: AbortSignal.timeout(4000) })
+    if (response.status === 404) discover()
     if (!response.ok) throw Error()
     return response.json()
   }, ({ state, data, hostStale }) => {
-    const label = { loading: 'Loading', error: 'Refresh failed · Retrying', stale: 'Stale · Retrying', ok: 'Connected' }[state]
+    const label = { loading: 'Loading', error: 'Refresh failed · Retrying', stale: 'Stale · Retrying', ok: 'Service connected' }[state]
     if (health.textContent !== label) health.textContent = label
+    const recovering = health.className === 'stale' || health.className === 'error'
     health.className = state
+    if (recovering && state === 'ok') discover()
     clearTimeout(expiry)
     if (!data) {
       generation++
@@ -444,15 +529,24 @@ function start() {
     clearTimeout(timer)
     const current = ++cycle
     if (document.hidden) return
+    const name = select.selectedOptions[0].text.split(' · ')[0]
+    if (identity.dataset.id !== select.value) {
+      identity.dataset.id = select.value
+      identity.replaceChildren(name,el('small',select.selectedIndex<2 ? 'Synthetic demo' : 'Registered project'))
+      document.title = name + ' · SwarmWatch'
+      if (latest) display(latest)
+    }
     await load(select.value)
+    if (cycle === current && (!directory.hidden || latest === false)) discover()
     if (cycle === current) timer = setTimeout(refresh, 2000)
   }
   select.addEventListener('change', () => {
+    notice.textContent = ''
     history.replaceState(null,'','#' + select.value)
     refresh()
   })
   document.addEventListener('visibilitychange', refresh)
-  refresh()
+  if (!location.hash) refresh()
 }
 
 if (typeof document !== 'undefined') start()

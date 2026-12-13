@@ -2,7 +2,23 @@
 
 M1, M2 and M2.5 form the [verified baseline](verification.md). This is a proposed backlog. No new integration, data collection or cleanup is enabled by this plan. The local BEADS database stays private. This document carries the scope and dependencies across clones.
 
-Start with M3. Map one synthetic review cycle and a pending owner decision to the [workflow contract](workflow-format.md) before choosing a producer. M4 can proceed independently. M5 can use partial agent coverage.
+## Before M3 · Project navigation and terminal access
+
+Implemented and verified after Metaswarm review. The project selector, page title and management panel distinguish the current view, registration, reader health and observed execution. The [CLI](cli.md) handles per-checkout registration, status, listing, opening, service lifecycle and diagnostics. The README uses an actual synthetic dashboard capture.
+
+**Acceptance** covers keyboard navigation, clear offline and empty states, explicit checkout mapping, separate linked worktrees, bounded independent readers, an occupied service port, no repository writes and no automatic monitoring. Dependencies are M2 and M2.5. Complexity is medium.
+
+**Decision before expanding scope** · Review the [integration comparison and evidence matrix](integrations.md). The recommendation is CLI first, then consider a thin skill only if useful. A plugin, hooks and an optional upstream contract remain proposals. No upstream submission is scheduled.
+
+## First priority now · Functional role and assignment attribution
+
+**P1 · High complexity · sw-zgt** · [Evidence and proposal](functional-roles.md)
+
+First assess native specialist identity in a [separate Metaswarm session](handoffs/handoff-2026-12-13-0320.md). This requires M2.5 and structured native role evidence. Verify that two simultaneous specialists remain distinguishable without reading instructions. Preserve unknowns when metadata is missing. Defer any assignment prototype until the remaining task and round gaps are understood and approved.
+
+## Next steps
+
+After the native identity assessment, continue with M3. Map one synthetic review cycle and a pending owner decision to the [workflow contract](workflow-format.md) before choosing a producer. M4 can proceed independently. M5 can use partial agent coverage.
 
 Medium means a bounded change across existing components. High means new evidence, platform or privacy constraints require a feasibility check. These are relative complexity estimates.
 
@@ -20,7 +36,7 @@ M2 snapshot contract.
 
 **Acceptance criteria**
 
-Two independent fixtures reproduce task counts, unresolved prerequisites, rejected and revised reviews, and owner decisions. Missing, stale and malformed input cannot produce an all-clear. Prove no monitored-tree writes, raw text retention or automatic database access.
+Keep a provider-independent mapping for unresolved escalation and explicit owner actions. Two independent fixtures reproduce task counts, unresolved prerequisites, rejected and revised reviews, and owner decisions. Missing, stale and malformed input cannot produce an all-clear. Prove no monitored-tree writes, raw text retention or automatic database access. Capture the explicit Metaswarm functional role, opaque assignment reference, BEADS task and epic, phase, review gate and round when supplied. Test reassignment and multiple rounds. Preserve unknowns and distinguish current from last recorded work.
 
 ### M4 Native agent evidence
 
@@ -34,7 +50,7 @@ M2.5 observer.
 
 **Acceptance criteria**
 
-Test nested children, wait states, reconnects, repeated usage and missing events in isolation. Publish a capability matrix separating settings from actual execution. Verify privacy with canaries. Unsupported fields stay unknown. Seek separate approval for any new live source or hook.
+Separate native types from functional assignments. Require explicit task, epic, phase, gate and round evidence per agent. Validate model and provider routing separately from settings. Test nested children, wait states, reconnects, repeated usage and missing events in isolation. Publish a capability matrix separating settings from actual execution. Verify privacy with canaries. Unsupported fields stay unknown. Seek separate approval for any new live source or hook. Join native activity to M3 assignments only through a verified project-scoped dispatch reference and validity interval. Show native role separately from Metaswarm responsibility, task and review round. Test concurrent agents, expired links and cross-project collisions. Never infer assignments from names, models, IDs or prompts.
 
 ### M5 Cross-project attention
 

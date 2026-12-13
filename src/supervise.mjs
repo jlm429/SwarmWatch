@@ -78,7 +78,10 @@ export function monitoring(path, scopes, launch = supervise) {
     set(id,enabled) {
       const scope = enrolled.get(id)
       if (!scope) return false
-      if (enabled && !running.has(id)) running.set(id,launch(path,[scope]))
+      if (enabled && !running.has(id)) {
+        if (running.size >= 3) return 'capacity'
+        running.set(id,launch(path,[scope]))
+      }
       if (!enabled) {
         running.get(id)?.stop()
         running.delete(id)

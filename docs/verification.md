@@ -1,6 +1,6 @@
 # M1 verification
 
-Tested on Apple Silicon macOS with Node 26.0.0. M1 required no dependencies. For the current suite follow the [installation steps](../README.md#optional-observer-and-full-tests).
+Tested on Apple Silicon macOS with Node 26.0.0. M1 required no dependencies. For the current suite follow the [installation steps](operations.md#optional-observer-and-full-tests).
 
 ## Metaswarm review
 
@@ -56,3 +56,13 @@ Only SwarmWatch was enrolled. The observer connected to the existing shared daem
 - Unlike the isolated provider, the live daemon exposed a configured model and reasoning effort. The exact model was added to the allowlist. Roles remained unavailable. No usable cumulative token update reached the admitted rows, even across both completions. The isolated child supplied 13 synthetic tokens. Missing live usage is unknown, never zero. No transcript or account fallback was used.
 - Across two snapshots with both reviewers active, worker CPU rose from 79,001 to 80,924 microseconds over 8.006 seconds, about 0.024% of one core. Worker RSS was 58.4 MiB. The web process sampled 0.18% to 0.27% of one core and 51.9 to 52.4 MiB RSS. Summed RSS was about 111 MiB and can double-count shared pages. This short sample excludes browser, helper processes and Codex. It measures SwarmWatch processes during review and cannot attribute resources to individual agents or quantify daemon-side query costs.
 - Stopping and restarting the local service during the live root turn left Codex responsive. The service started off with zero rows and reconnecting showed the same in-progress turn start timestamp. Disabling from Chrome cleared the hierarchy and observer metrics. These observations complement the isolated owner-connection test above.
+
+## Pre-M3 navigation and integration review
+
+Metaswarm plan reviewers checked feasibility, completeness and alignment. The design review requested distinct loading, failure and empty states with retry. The revised criteria passed all six design roles and the fresh plan review.
+
+Disposable checkout and linked-worktree tests cover registration, subdirectories, duplicate refusal, alias removal after deletion, managed startup, status and shutdown. An occupied port initially left a lock behind. The regression now checks that failure releases it without stopping another service. Synthetic status checks cover unrelated readers, the three-reader cap, disconnected versus off, heartbeat expiry and directory messages.
+
+Chrome showed Alpha, switched to Beta through the hash and warned on an unknown alias. A narrow embedded copy of the demo document fit at 316 CSS pixels. The README screenshot was captured directly from a separate Alpha-only view with no registered projects or observer, above host readings. Navigation testing used the existing dashboard design. The CLI also rejected alias reuse with retained snapshots.
+
+A later review confirmed partial cumulative token coverage and missing native roles. This contrasts with the earlier trial. See the [field matrix](integrations.md) for attribution limits.
