@@ -8,17 +8,21 @@ Implemented and verified after Metaswarm review. The project selector, page titl
 
 **Acceptance** covers keyboard navigation, clear offline and empty states, explicit checkout mapping, separate linked worktrees, bounded independent readers, an occupied service port, no repository writes and no automatic monitoring. Dependencies are M2 and M2.5. Complexity is medium.
 
-**Decision before expanding scope** · Review the [integration comparison and evidence matrix](integrations.md). The recommendation is CLI first, then consider a thin skill only if useful. A plugin, hooks and an optional upstream contract remain proposals. No upstream submission is scheduled.
+**Decision before expanding scope** · Review the [integration comparison and evidence matrix](integrations.md). The recommendation is CLI first, then consider a thin skill only if useful. A plugin, hooks and an optional upstream contract remain proposals.
 
 ## First priority now · Functional role and assignment attribution
 
 **P1 · High complexity · sw-zgt** · [Evidence and proposal](functional-roles.md)
 
-First assess native specialist identity in a [separate Metaswarm session](handoffs/handoff-2026-12-13-0320.md). This requires M2.5 and structured native role evidence. Verify that two simultaneous specialists remain distinguishable without reading instructions. Preserve unknowns when metadata is missing. Defer any assignment prototype until the remaining task and round gaps are understood and approved.
+The local Codex observer recognizes the six original design review task labels and rounds proposed in [Metaswarm #141](https://github.com/dsifry/metaswarm/pull/141). A controlled provider supplied the names in the isolated test. Real gate adoption remains unverified. A database specialist, current assignment and BEADS linkage remain outside this convention.
+
+Next, reconcile #141 in the separate fork and verify the same role and round in two concurrent reviews on each host. Keep Claude Code's existing task descriptions and Codex's optional task names independent of agent types. Require unchanged execution mode, isolation and fallback. See the [cross-host test plan](functional-roles.md#portable-review-labels).
+
+The [native specialist proposal](handoffs/handoff-2026-12-13-0320.md) remains separate. Revisit native types, specialist settings and structured assignments after measuring gaps. Require explicit, scoped evidence before displaying additional roles.
 
 ## Next steps
 
-After the native identity assessment, continue with M3. Map one synthetic review cycle and a pending owner decision to the [workflow contract](workflow-format.md) before choosing a producer. M4 can proceed independently. M5 can use partial agent coverage.
+After the review label assessment, continue with M3. Map one synthetic review cycle and a pending owner decision to the [workflow contract](workflow-format.md) before choosing a producer. M4 can proceed independently. M5 can use partial agent coverage.
 
 Medium means a bounded change across existing components. High means new evidence, platform or privacy constraints require a feasibility check. These are relative complexity estimates.
 
