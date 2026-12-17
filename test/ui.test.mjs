@@ -145,3 +145,11 @@ test('cached off state cannot confirm a switch while the server is unreachable',
     assert.deepEqual(monitorControl(current,'stale'),{action:'disable',confirmed:false})
   }
 })
+
+test('design review task names label the spawn independently of the native role',async()=>{
+  const {reviewTitle}=await import('../public/app.js')
+  assert.equal(reviewTitle({parentId:null}),'Root session')
+  assert.equal(reviewTitle({parentId:'s1'}),'Subagent')
+  assert.equal(reviewTitle({parentId:'s1',role:'worker',review:{specialty:'architect',round:2}}),
+    'Architecture reviewer · Round 2')
+})

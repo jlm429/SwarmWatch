@@ -66,3 +66,9 @@ Disposable checkout and linked-worktree tests cover registration, subdirectories
 Chrome showed Alpha, switched to Beta through the hash and warned on an unknown alias. A narrow embedded copy of the demo document fit at 316 CSS pixels. The README screenshot was captured directly from a separate Alpha-only view with no registered projects or observer, above host readings. Navigation testing used the existing dashboard design. The CLI also rejected alias reuse with retained snapshots.
 
 A later review confirmed partial cumulative token coverage and missing native roles. This contrasts with the earlier trial. See the [field matrix](integrations.md) for attribution limits.
+
+## Design review task labels
+
+With Codex 0.177.4 and `multi_agent_v2` enabled, a disposable App Server and local mock provider requested two concurrent spawns named `design_review_security_r1` and `design_review_architect_r2_2`. Using the canonical private socket, the SwarmWatch worker observed both children as active and then idle with Security round 1 and Architecture round 2. Neither child supplied a native role. The Alpha demo reproduces the labels with synthetic data.
+
+This verifies Codex path propagation and observer projection. The provider supplied the tool calls directly. Whether an orchestrator following the proposed Metaswarm instructions chooses those names consistently still needs a fork trial.

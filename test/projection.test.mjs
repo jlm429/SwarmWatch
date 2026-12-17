@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { projectThreads, validRows } from '../src/observer/projection.mjs'
+import { projectThreads, reviewLabel, validRows } from '../src/observer/projection.mjs'
 
 const cwd = '/work/a'
 const root = {id:'root', cwd, source:'cli', status:{type:'idle'}, preview:'SENTINEL'}
@@ -27,7 +27,7 @@ test('links nested agents out of order and projects settings only', () => {
     assert.equal(threads.get('root').status,'idle')
     assert.equal(threads.get('sub').parentId,threads.get('root').id)
     assert.deepEqual(threads.get('grandchild'),{
-      id:threads.get('grandchild').id,parentId:threads.get('sub').id,status:'active',role:'coder',
+      id:threads.get('grandchild').id,parentId:threads.get('sub').id,status:'active',role:'coder',review:null,
       model:'gpt-5.4',effort:'high',tokens:null,startedAt:null,durationMs:null,turnStatus:null
     })
     const rows = [...threads.values()]
@@ -96,4 +96,24 @@ test('same directory cannot join an explicit conflicting Codex project lineage',
 
 test('current daemon Astra setting is a recognized model label',()=>{
   assert.equal(project([{...root,model:'gpt-6.3-astra'}]).get('root').model,'gpt-6.3-astra')
+})
+
+test('review labels require an exact final task segment and valid IPC fields',()=>{
+  const rows=[...project([root,child('sub','root')]).values()]
+  for (const specialty of ['pm','architect','designer','security','ux','cto']) {
+    const review={specialty,round:2}
+    assert.deepEqual(reviewLabel('/root/parent/design_review_'+specialty+'_r2_2'),review)
+    assert.ok(validRows([rows[0],{...rows[1],review}]))
+  }
+  for (const bad of ['security_r0','security_r01','security_r1_1','security_r2_02','security_r1_extra',
+    'security_r2/child','engineer_r1','ux_r1\n','pm_r123456789','cto_R1']) {
+    assert.equal(reviewLabel('/root/design_review_'+bad),null)
+  }
+  for (const path of [undefined,null,[],{},'design_review_pm_r2','/outside/design_review_pm_r2',
+    '/root//design_review_ux_r3','/root/../design_review_cto_r2']) assert.equal(reviewLabel(path),null)
+  for (const review of [{specialty:'security',round:0},{specialty:'SENTINEL',round:1},
+    {specialty:'ux',round:1,extra:'SENTINEL'},{specialty:'pm',round:'2'}]) {
+    assert.equal(validRows([rows[0],{...rows[1],review}]),false)
+  }
+  assert.equal(validRows([{...rows[0],review:{specialty:'pm',round:1}}]),false)
 })

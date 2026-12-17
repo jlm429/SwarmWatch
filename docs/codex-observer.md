@@ -47,9 +47,16 @@ When the ordinary project listing omits loaded IDs, the adapter searches for des
 | Identity | Aliases are local to a project and observation lifetime. Parent links need explicit daemon evidence. Reconnection can reassign aliases. |
 | Activity | Active with no wait flag, idle, waiting for input, waiting for approval, error and unknown are separate states. Loaded alone never means active. Thread unload or last-turn completion cannot prove permanent termination. |
 | Role | Only recognized native roles are displayed. A Metaswarm role embedded in instructions remains unavailable. No task assignment is guessed. |
+| Design review task label | A recognized spawn task name supplies the original specialty and round. Anyone can choose that name. It cannot establish who assigned the task, whether the assignment changed or whether the review passed. |
 | Model and reasoning effort | Recognized configured or persisted settings only. They do not prove actual execution or routing. Spawn detail and request bodies are excluded. |
 | Wall time | Completed duration comes from the latest turn. In-progress elapsed time uses a reported start timestamp and the local clock, is approximate and may include waits. No duration is inferred from polling age. A completed turn does not certify a deliverable. |
 | Tokens | The latest reported cumulative thread total replaces earlier values. No sums across generations, turns, parents or children. Updates before discovery or while disconnected can be lost. An absent event leaves the total unknown. |
 | Resources | Host metrics and the web service's process metrics stay separate. The SwarmWatch RSS card excludes the optional worker. There is no reliable CPU or RSS breakdown per native agent. |
 
 See the [App Server guide](https://learn.chatgpt.com/docs/app-server), [earlier feasibility study](runtime-feasibility.md) and [isolated verification](verification.md). Recheck the suppression list, settings and notification behavior before adopting a new Codex protocol version.
+
+## Design review task labels
+
+The local prototype recognizes the Task Mode convention proposed in [Metaswarm PR #141](https://github.com/dsifry/metaswarm/pull/141). The observer checks only the final segment of a scoped child's `source.subAgent.thread_spawn.agent_path` under `/root/`. It accepts `design_review_<specialty>_r<round>` with specialty `pm`, `architect`, `designer`, `security`, `ux` or `cto`, rounds 1 through 100 and an optional duplicate suffix from `_2` through `_9999`. These bounds are local safeguards.
+
+The observer discards the path and suffix before returning the listing. Only a validated specialty and round can accompany the usual fields. No extra RPCs are needed. Unrecognized or absent paths leave the generic Subagent title unchanged. The dashboard shows any recognized native role separately. See the [isolated test](verification.md#design-review-task-labels).

@@ -169,3 +169,27 @@ test('a conflicting second page excludes the root and descendants from enrichmen
   assert.deepEqual(f.observer.read('first').rows,[])
   assert.ok(!f.requests.some(r=>r.method==='thread/turns/list'))
 })
+
+test('only PR 141 reviewer labels and rounds survive the transport and worker',async t=>{
+  const sub=(path)=>({...child,source:{subAgent:{thread_spawn:{parent_thread_id:'one',agent_path:path}}}})
+  const f=await fixture(t,()=>({data:[root,sub('/root/'+sentinel+'/design_review_security_r1')]}))
+  await until(()=>f.observer.read('first').state==='live')
+  const rows=f.observer.read('first').rows
+  assert.deepEqual(rows[1].review,{specialty:'security',round:1})
+  assert.equal(rows[1].role,'coder')
+  assert.doesNotMatch(JSON.stringify(rows),/design_review|agent_path|PRIVATE_SAMPLE/)
+})
+
+test('unsupported task paths and matching nicknames cannot label a child',async t=>{
+  const {openReader}=await import('../src/observer/transport.mjs')
+  const spawn={parent_thread_id:'one',agent_path:'/root/'+sentinel+'/design_review_db_r1'}
+  const row={...child,agentNickname:'design_review_security_r1',source:{subAgent:{thread_spawn:spawn}}}
+  const f=await fixture(t,()=>({data:[root,row]}))
+  await until(()=>f.observer.read('first').state==='live')
+  const reader=await openReader(f.path,()=>{},()=>{})
+  t.after(()=>reader.close())
+  const list=await reader.list(root.cwd,['one','two'],null)
+  assert.equal(list.data[1].review,null)
+  assert.doesNotMatch(JSON.stringify(list),/PRIVATE_SAMPLE|design_review|agent_path|agentNickname/)
+  assert.equal(f.observer.read('first').rows[1].review,null)
+})

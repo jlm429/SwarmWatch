@@ -188,12 +188,25 @@ export function turnLabel({turnStatus,durationMs,startedAt}, now = Date.now()) {
   return (outcome ?? 'Outcome unknown') + ' · ' + wallTime
 }
 
+const reviewers = {
+  pm:'Product manager', architect:'Architecture reviewer', designer:'Designer',
+  security:'Security reviewer', ux:'UX reviewer', cto:'CTO reviewer'
+}
+
+export function reviewTitle(row) {
+  if (!row.parentId) return 'Root session'
+  if (!row.review) return 'Subagent'
+  return reviewers[row.review.specialty] + ' · Round ' + row.review.round
+}
+
 function threadNode(row, expanded) {
   const item = el('li')
   const branch = row.children.length > 0
   const line = el(branch ? 'summary' : 'div',null,'thread-row')
-  const identity = group('identity',el('strong',(row.parentId ? 'Subagent' : 'Root session') + (row.role ? ' · Native role: ' + row.role : '')),
+  const identity = group('identity',el('strong',reviewTitle(row)),
     el('span',row.parentId ? row.parentId + ' → ' + row.id : row.id,'code'))
+  if (row.review) identity.append(el('small','Design review · Task label'))
+  if (row.role) identity.append(el('small','Native role: ' + row.role))
   const waiting = {input:'Awaiting input',approval:'Awaiting approval'}[row.status]
   identity.append(el('span',waiting ?? row.status,'pill ' + (waiting ? 'pending' : row.status)))
   if (branch) identity.append(el('small',row.children.length + (row.children.length === 1 ? ' child' : ' children')))
@@ -230,7 +243,8 @@ function renderObserver(feed, stale) {
   const stamp = feed.observedAt ? ' · Observed ' + time(feed.observedAt) : ''
   const note = state === 'live' || state === 'demo'
     ? 'Partial view · Loaded threads in this project' + stamp +
-      '. Model and reasoning effort show configured or saved settings. Tokens are cumulative per thread.'
+      '. Model and reasoning effort show configured or saved settings. Tokens are cumulative per thread.' +
+      (feed.rows.some(row=>row.review) ? ' Review labels describe the original task name. Assignments can change.' : '')
     : state === 'off' ? 'Enable to observe this project’s Codex sessions. Switching projects keeps monitoring on. Restarting SwarmWatch turns it off.'
     : 'No current observation. Waiting for a fresh project snapshot.'
   const previous = area.querySelector('.threads')

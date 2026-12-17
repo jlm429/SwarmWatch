@@ -1,3 +1,4 @@
+import { reviewLabel } from './projection.mjs'
 import { connect } from 'node:net'
 import { lstat, realpath } from 'node:fs/promises'
 import { dirname, isAbsolute } from 'node:path'
@@ -33,7 +34,8 @@ function selectReply(method, params, result) {
       const {parent_thread_id,agent_role} = spawn
       source = {subAgent:{thread_spawn:{parent_thread_id,agent_role}}}
     }
-    rows.push({id,cwd,projectId,parentThreadId,source,agentRole,model,reasoningEffort,
+    const review = source?.subAgent ? reviewLabel(spawn.agent_path) : null
+    rows.push({id,cwd,projectId,parentThreadId,source,agentRole,review,model,reasoningEffort,
       status:{type:status?.type,activeFlags:status?.activeFlags}})
   }
   return {data:rows,nextCursor,rejected}

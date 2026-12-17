@@ -59,11 +59,11 @@ export function project(id) {
 export const exampleTree = {
   state:'demo', observedAt:null,
   rows:[
-    {id:'s1',parentId:null,role:'orchestrator',status:'approval',model:'gpt-5.4',effort:'high',
+    {id:'s1',parentId:null,role:'orchestrator',review:null,status:'approval',model:'gpt-5.4',effort:'high',
       turnStatus:'inProgress',durationMs:null,tokens:3280},
-    {id:'s2',parentId:'s1',role:'design-reviewer',status:'idle',model:'gpt-5.4',effort:'medium',
+    {id:'s2',parentId:'s1',role:'design-reviewer',review:{specialty:'security',round:1},status:'idle',model:'gpt-5.4',effort:'medium',
       turnStatus:'completed',durationMs:12840,tokens:1860},
-    {id:'s3',parentId:'s1',role:'researcher',status:'active',model:null,effort:null,
+    {id:'s3',parentId:'s1',role:null,review:{specialty:'architect',round:2},status:'active',model:null,effort:null,
       turnStatus:'inProgress',durationMs:null,tokens:null}
   ]
 }

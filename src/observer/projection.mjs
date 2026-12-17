@@ -15,6 +15,24 @@ const efforts = new Set(['none','minimal','low','medium','high','xhigh','ultra']
 const roots = new Set(['cli','appServer','vscode','exec'])
 const rawId = id => typeof id === 'string' && /^[a-zA-Z0-9_.-]{1,128}$/.test(id)
 
+const specialties = new Set(['pm','architect','designer','security','ux','cto'])
+function validReview(review) {
+  return review !== null && typeof review === 'object' && Object.keys(review).length === 2 &&
+    specialties.has(review.specialty) && Number.isInteger(review.round) && review.round >= 1 && review.round <= 100
+}
+
+// PR 141 names the spawned task. Never forward its path, parent names or collision suffix.
+export function reviewLabel(path) {
+  if (typeof path !== 'string' || path.length > 1024 || !path.startsWith('/root/')) return null
+  const parts = path.slice(6).split('/')
+  const task = parts.pop()
+  if (parts.some(part=>!/^[a-zA-Z0-9_-]+$/.test(part))) return null
+  const match = /^design_review_([a-z]+)_r([1-9][0-9]{0,2})(?:_([1-9][0-9]{0,3}))?$/.exec(task)
+  if (!match || match[3] === '1') return null
+  const review = {specialty:match[1],round:Number(match[2])}
+  return validReview(review) ? review : null
+}
+
 function state(status) {
   if (status?.type === 'idle') return 'idle'
   if (status?.type === 'systemError') return 'error'
@@ -68,6 +86,7 @@ export function projectThreads(threads, cwd, alias) {
     const role = t.agentRole ?? t.source?.subAgent?.thread_spawn?.agent_role
     result.set(t.id,{
       id:alias(t.id), parentId:parent === null ? null : alias(parent), status:state(t.status),
+      review:parent !== null && validReview(t.review) ? t.review : null,
       role:roles.has(role) ? role : null,
       model:models.has(t.model) ? t.model : null,
       effort:efforts.has(t.reasoningEffort) ? t.reasoningEffort : null,
@@ -82,6 +101,7 @@ const count = value => value === null || (Number.isSafeInteger(value) && value >
 const schema = {
   id:name, parentId:value => value === null || name(value),
   status:value => ['active','idle','approval','input','error','unknown'].includes(value),
+  review:value => value === null || validReview(value),
   role:value => value === null || roles.has(value),
   model:value => value === null || models.has(value),
   effort:value => value === null || efforts.has(value),
@@ -96,7 +116,7 @@ export function validRows(rows) {
   for (const row of rows) {
     if (!row || Object.keys(row).length !== fields.length ||
         !fields.every(key => Object.hasOwn(row,key) && schema[key](row[key])) ||
-        parents.has(row.id)) return false
+        (row.parentId === null && row.review !== null) || parents.has(row.id)) return false
     parents.set(row.id,row.parentId)
   }
   return rows.every(row => rooted(row.id,parents))

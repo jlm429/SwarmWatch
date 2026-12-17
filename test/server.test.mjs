@@ -127,7 +127,9 @@ test('only registered IDs consult the observer and Alpha is always clearly synth
   await once(server,'listening')
   t.after(() => {server.close();server.closeAllConnections()})
   const read = async id => (await fetch('http://127.0.0.1:'+server.address().port+'/api/'+id)).json()
-  assert.equal((await read('alpha')).observer.state,'demo')
+  const demo=(await read('alpha')).observer
+  assert.equal(demo.state,'demo')
+  assert.deepEqual(demo.rows.map(row=>row.review),[null,{specialty:'security',round:1},{specialty:'architect',round:2}])
   assert.equal((await read('beta')).observer,undefined)
   assert.equal((await read('pilot')).observer.state,'disconnected')
   assert.deepEqual(reads,['pilot'])
